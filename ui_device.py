@@ -91,5 +91,72 @@ def show_devices():
         st.info("Es sind noch keine Geräte vorhanden.")
 
 
+    # Bestehendes Gerät bearbeiten
+    st.subheader("Gerät bearbeiten")
+
+    if devices and users:
+        selected_device = st.selectbox(
+            "Gerät auswählen",
+            options=devices
+        )
+
+        user_index = next(
+            i for i, user in enumerate(users)
+            if user.id == selected_device.managed_by_user_id
+        )
+
+        with st.form(f"edit_device_{selected_device.id}"):
+
+            new_name = st.text_input(
+                "Gerätename",
+                value=selected_device.name
+            )
+
+            new_responsible_person = st.selectbox(
+                "Verantwortlicher Nutzer",
+                options=users,
+                index=user_index
+            )
+
+            new_end_of_life = st.date_input(
+                "Lebensende des Geräts",
+                value=selected_device.end_of_life.date()
+            )
+
+            new_is_active = st.checkbox(
+                "Gerät aktiv",
+                value=selected_device.is_active
+            )
+
+            submitted = st.form_submit_button(
+                "Änderungen speichern"
+            )
+
+            if submitted:
+                try:
+                    selected_device.name = new_name.strip()
+
+                    selected_device.set_managed_by_user_id(
+                        new_responsible_person.id
+                    )
+
+                    selected_device.end_of_life = datetime.combine(
+                        new_end_of_life,
+                        datetime.min.time()
+                    )
+
+                    selected_device.is_active = new_is_active
+
+                    selected_device.store_data()
+
+                    st.rerun()
+
+                except ValueError as error:
+                    st.error(str(error))
+
+    else:
+        st.info("Keine Geräte zum Bearbeiten vorhanden.")
+
+
 if __name__ == "__main__":
     show_devices()

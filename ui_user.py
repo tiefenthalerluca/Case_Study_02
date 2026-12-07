@@ -54,6 +54,5 @@ def show_users():
     else:
         st.info("Es sind noch keine Nutzer vorhanden.")
 
-
 if __name__ == "__main__":
     show_users()
