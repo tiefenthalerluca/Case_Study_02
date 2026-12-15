@@ -1,8 +1,10 @@
 from tinydb import Query
-from database import get_db
+from database import DatabaseConnector
 
 
 class User:
+
+    db_connector = DatabaseConnector().get_table("users")
 
     def __init__(self, id: str, name: str):
         self.id = id.strip().lower()
@@ -15,49 +17,43 @@ class User:
         if "@" not in self.id:
             raise ValueError("Ungültige E-Mail-Adresse.")
 
-        with get_db() as db:
-            table = db.table("users")
-            user_query = Query()
+        user_query = Query()
 
-            if table.contains(user_query.id == self.id):
-                raise ValueError("Nutzer existiert bereits.")
+        if self.db_connector.contains(user_query.id == self.id):
+            raise ValueError("Nutzer existiert bereits.")
 
-            table.insert({
-                "id": self.id,
-                "name": self.name
-            })
+        self.db_connector.insert({
+            "id": self.id,
+            "name": self.name
+        })
 
     def delete(self):
-        with get_db() as db:
-            device_query = Query()
+        devices_table = DatabaseConnector().get_table("devices")
 
-            if db.table("devices").contains(
-                device_query.managed_by_user_id == self.id
-            ):
-                raise ValueError(
-                    "Nutzer ist noch für ein Gerät verantwortlich."
-                )
+        if devices_table.contains(
+            Query().managed_by_user_id == self.id
+        ):
+            raise ValueError(
+                "Nutzer ist noch für ein Gerät verantwortlich."
+            )
 
-            table = db.table("users")
-            table.remove(Query().id == self.id)
+        self.db_connector.remove(Query().id == self.id)
 
     @classmethod
     def find_all(cls):
-        with get_db() as db:
-            return [
-                cls(data["id"], data["name"])
-                for data in db.table("users").all()
-            ]
+        return [
+            cls(data["id"], data["name"])
+            for data in cls.db_connector.all()
+        ]
 
     @classmethod
     def find_by_attribute(cls, by_attribute, attribute_value):
         if by_attribute == "id":
             attribute_value = attribute_value.strip().lower()
 
-        with get_db() as db:
-            result = db.table("users").get(
-                Query()[by_attribute] == attribute_value
-            )
+        result = cls.db_connector.get(
+            Query()[by_attribute] == attribute_value
+        )
 
         if result is None:
             return None

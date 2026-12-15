@@ -1,11 +1,12 @@
-
 from datetime import datetime
 from tinydb import Query
-from database import get_db
+from database import DatabaseConnector
 from users import User
 
 
 class Device:
+
+    db_connector = DatabaseConnector().get_table("devices")
 
     def __init__(
         self,
@@ -59,35 +60,32 @@ class Device:
     def store_data(self):
         self.validate()
 
-        with get_db() as db:
-            table = db.table("devices")
-            device_query = Query()
+        table = self.db_connector
+        device_query = Query()
 
-            existing = table.get(device_query.id == self.id)
+        existing = table.get(device_query.id == self.id)
 
-            if existing is not None:
-                self.__creation_date = datetime.fromisoformat(
-                    existing["creation_date"]
-                )
+        if existing is not None:
+            self.__creation_date = datetime.fromisoformat(
+                existing["creation_date"]
+            )
 
-            self.__last_update = datetime.now()
+        self.__last_update = datetime.now()
 
-            data = {
-                "id": self.id,
-                "name": self.name,
-                "managed_by_user_id": self.managed_by_user_id,
-                "creation_date": self.creation_date.isoformat(),
-                "last_update": self.last_update.isoformat(),
-                "end_of_life": self.end_of_life.isoformat(),
-                "is_active": self.is_active
-            }
+        data = {
+            "id": self.id,
+            "name": self.name,
+            "managed_by_user_id": self.managed_by_user_id,
+            "creation_date": self.creation_date.isoformat(),
+            "last_update": self.last_update.isoformat(),
+            "end_of_life": self.end_of_life.isoformat(),
+            "is_active": self.is_active
+        }
 
-            table.upsert(data, device_query.id == self.id)
+        table.upsert(data, device_query.id == self.id)
 
     def delete(self):
-        with get_db() as db:
-            table = db.table("devices")
-            table.remove(Query().id == self.id)
+        self.db_connector.remove(Query().id == self.id)
 
     def set_managed_by_user_id(self, managed_by_user_id: str):
         user = User.find_by_attribute(
@@ -128,8 +126,7 @@ class Device:
 
     @classmethod
     def find_all(cls):
-        with get_db() as db:
-            data = db.table("devices").all()
+        data = cls.db_connector.all()
 
         return [
             cls.instantiate_from_dict(item)
@@ -146,10 +143,9 @@ class Device:
         if isinstance(attribute_value, datetime):
             attribute_value = attribute_value.isoformat()
 
-        with get_db() as db:
-            result = db.table("devices").search(
-                Query()[by_attribute] == attribute_value
-            )
+        result = cls.db_connector.search(
+            Query()[by_attribute] == attribute_value
+        )
 
         if not result:
             return None
