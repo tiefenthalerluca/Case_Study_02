@@ -54,5 +54,50 @@ def show_users():
     else:
         st.info("Es sind noch keine Nutzer vorhanden.")
 
+    
+    # Bereich zum Löschen von vorhandenen Nutzern
+    st.subheader("Nutzer löschen")
+
+    # Alle gespeicherten Nutzer aus der Datenbank laden
+    all_users = User.find_all()
+
+    # Prüfen, ob mindestens ein Nutzer vorhanden ist
+    if all_users:
+
+        # Auswahlfeld für den Nutzer erstellen,
+        # der gelöscht werden soll
+        selected_user = st.selectbox(
+            "Nutzer zum Löschen auswählen",
+            options=all_users
+        )
+
+        # Bestätigung abfragen, um ein versehentliches
+        # Löschen eines Nutzers zu vermeiden
+        confirm_delete = st.checkbox(
+            "Löschen bestätigen"
+        )
+
+        # Der Button ist erst aktiv, wenn das Löschen
+        # durch die Checkbox bestätigt wurde
+        if st.button("Nutzer löschen", disabled=not confirm_delete):
+            try:
+                # Die vorhandene Löschmethode der Klasse User aufrufen
+                # Dabei wird geprüft, ob der Nutzer noch für
+                # ein Gerät verantwortlich ist
+                selected_user.delete()
+
+                # Die Benutzeroberfläche neu laden,
+                # damit die Nutzerliste aktualisiert wird
+                st.rerun()
+
+            except ValueError as error:
+                # Eine Fehlermeldung anzeigen, wenn der Nutzer
+                # nicht gelöscht werden kann
+                st.error(str(error))
+
+    else:
+        # Hinweis anzeigen, wenn keine Nutzer vorhanden sind
+        st.info("Keine Nutzer zum Löschen vorhanden.")
+
 if __name__ == "__main__":
     show_users()
