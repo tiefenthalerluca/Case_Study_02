@@ -157,6 +157,35 @@ def show_devices():
     else:
         st.info("Keine Geräte zum Bearbeiten vorhanden.")
 
+        # Gerät löschen
+    st.subheader("Gerät löschen")
+
+    all_devices = Device.find_all()
+
+    if all_devices:
+        device_to_delete = st.selectbox(
+            "Gerät zum Löschen auswählen",
+            options=all_devices
+        )
+
+        # Löschen bestätigen
+        confirm_delete = st.checkbox(
+            "Löschen bestätigen",
+            key=f"delete_device_{device_to_delete.id}"
+        )
+
+        if st.button("Gerät löschen", disabled=not confirm_delete):
+            try:
+                device_to_delete.delete()
+                st.rerun()
+
+            except ValueError as error:
+                st.error(str(error))
+
+    else:
+        st.info("Keine Geräte zum Löschen vorhanden.")
+
 
 if __name__ == "__main__":
+    
     show_devices()
