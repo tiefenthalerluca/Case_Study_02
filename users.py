@@ -1,13 +1,14 @@
 from tinydb import Query
 from database import DatabaseConnector
+from serializable import Serializable
 
 
-class User:
+class User(Serializable):
 
     db_connector = DatabaseConnector().get_table("users")
 
     def __init__(self, id: str, name: str):
-        self.id = id.strip().lower()
+        super().__init__(id.strip().lower())
         self.name = name.strip()
 
     def store_data(self):
@@ -37,31 +38,20 @@ class User:
                 "Nutzer ist noch für ein Gerät verantwortlich."
             )
 
-        self.db_connector.remove(Query().id == self.id)
+        super().delete()
 
     @classmethod
-    def find_all(cls):
-        return [
-            cls(data["id"], data["name"])
-            for data in cls.db_connector.all()
-        ]
+    def instantiate_from_dict(cls, data):
+        return cls(data["id"], data["name"])
 
     @classmethod
-    def find_by_attribute(cls, by_attribute, attribute_value):
+    def find_by_attribute(cls, by_attribute, attribute_value, num_to_return=1):
         if by_attribute == "id":
             attribute_value = attribute_value.strip().lower()
 
-        result = cls.db_connector.get(
-            Query()[by_attribute] == attribute_value
+        return super().find_by_attribute(
+            by_attribute, attribute_value, num_to_return
         )
-
-        if result is None:
-            return None
-
-        return cls(result["id"], result["name"])
 
     def __str__(self):
         return f"{self.name} ({self.id})"
-
-    def __repr__(self):
-        return self.__str__()
