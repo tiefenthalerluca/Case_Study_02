@@ -2,9 +2,10 @@ from datetime import datetime
 from tinydb import Query
 from database import DatabaseConnector
 from users import User
+from serializable import Serializable
 
 
-class Device:
+class Device(Serializable):
 
     db_connector = DatabaseConnector().get_table("devices")
 
@@ -18,7 +19,7 @@ class Device:
         last_update=None,
         is_active=True
     ):
-        self.id = id
+        super().__init__(id)
         self.name = name.strip()
         self.responsible_person = responsible_person
         self.end_of_life = end_of_life
@@ -84,9 +85,6 @@ class Device:
 
         table.upsert(data, device_query.id == self.id)
 
-    def delete(self):
-        self.db_connector.remove(Query().id == self.id)
-
     def set_managed_by_user_id(self, managed_by_user_id: str):
         user = User.find_by_attribute(
             "id", managed_by_user_id
@@ -125,15 +123,6 @@ class Device:
         )
 
     @classmethod
-    def find_all(cls):
-        data = cls.db_connector.all()
-
-        return [
-            cls.instantiate_from_dict(item)
-            for item in data
-        ]
-
-    @classmethod
     def find_by_attribute(
         cls, by_attribute, attribute_value, num_to_return=1
     ):
@@ -143,25 +132,9 @@ class Device:
         if isinstance(attribute_value, datetime):
             attribute_value = attribute_value.isoformat()
 
-        result = cls.db_connector.search(
-            Query()[by_attribute] == attribute_value
+        return super().find_by_attribute(
+            by_attribute, attribute_value, num_to_return
         )
-
-        if not result:
-            return None
-
-        devices = [
-            cls.instantiate_from_dict(data)
-            for data in result[:num_to_return]
-        ]
-
-        if num_to_return > 1:
-            return devices
-
-        return devices[0]
 
     def __str__(self):
         return f"{self.id} - {self.name}"
-
-    def __repr__(self):
-        return self.__str__()
