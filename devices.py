@@ -5,6 +5,7 @@ from users import User
 from serializable import Serializable
 
 
+# Gemeinsame Methoden zum Laden und Löschen von Serializable übernehmen
 class Device(Serializable):
 
     db_connector = DatabaseConnector().get_table("devices")
@@ -19,6 +20,7 @@ class Device(Serializable):
         last_update=None,
         is_active=True
     ):
+        # Die Inventarnummer wird in der Basisklasse gespeichert
         super().__init__(id)
         self.name = name.strip()
         self.responsible_person = responsible_person
@@ -126,12 +128,15 @@ class Device(Serializable):
     def find_by_attribute(
         cls, by_attribute, attribute_value, num_to_return=1
     ):
+        # Auch den bisherigen Suchbegriff für den Gerätenamen unterstützen
         if by_attribute == "device_name":
             by_attribute = "name"
 
+        # Datumswerte sind in der Datenbank als Text gespeichert
         if isinstance(attribute_value, datetime):
             attribute_value = attribute_value.isoformat()
 
+        # Die eigentliche Suche übernimmt die Basisklasse
         return super().find_by_attribute(
             by_attribute, attribute_value, num_to_return
         )
