@@ -27,6 +27,7 @@ class ReservationService:
     def is_reserved(device_id, date_time):
         # Prüfen, ob das Gerät zu diesem Zeitpunkt reserviert ist
         for reservation in Reservation.find_all():
+            # Reservierungen anderer Geräte überspringen
             if reservation.device_id != device_id:
                 continue
 
@@ -34,6 +35,7 @@ class ReservationService:
             if reservation.start_date <= date_time < reservation.end_date:
                 return True
 
+        # Keine passende Reservierung gefunden
         return False
 
     @staticmethod

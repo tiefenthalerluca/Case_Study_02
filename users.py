@@ -31,11 +31,23 @@ class User(Serializable):
     def delete(self):
         devices_table = DatabaseConnector().get_table("devices")
 
+        # Nutzer darf nicht gelöscht werden, solange er
+        # für ein Gerät verantwortlich ist.
         if devices_table.contains(
             Query().managed_by_user_id == self.id
         ):
             raise ValueError(
                 "Nutzer ist noch für ein Gerät verantwortlich."
+            )
+
+        reservations_table = DatabaseConnector().get_table("reservations")
+
+        # Bestehende Reservierungen des Nutzers müssen zuerst gelöscht werden.
+        if reservations_table.contains(
+            Query().user_id == self.id
+        ):
+            raise ValueError(
+                "Nutzer hat noch bestehende Reservierungen."
             )
 
         super().delete()
