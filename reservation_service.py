@@ -24,6 +24,19 @@ class ReservationService:
         return False
 
     @staticmethod
+    def is_reserved(device_id, date_time):
+        # Prüfen, ob das Gerät zu diesem Zeitpunkt reserviert ist
+        for reservation in Reservation.find_all():
+            if reservation.device_id != device_id:
+                continue
+
+            # Am Endzeitpunkt ist das Gerät wieder frei
+            if reservation.start_date <= date_time < reservation.end_date:
+                return True
+
+        return False
+
+    @staticmethod
     def create_reservation(id, user_id, device_id, start_date, end_date):
         # Eingaben und Zeitraum prüfen
         if not isinstance(id, int) or id <= 0:

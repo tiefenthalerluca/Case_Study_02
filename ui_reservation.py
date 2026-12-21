@@ -48,6 +48,12 @@ def show_reservations():
     selected_device = st.selectbox("Gerät auswählen", options=devices)
     reservations = ReservationService.get_reservations(selected_device.id)
 
+    # Den aktuellen Status aus den Reservierungen berechnen
+    if ReservationService.is_reserved(selected_device.id, datetime.now()):
+        st.warning("Das Gerät ist gerade reserviert.")
+    else:
+        st.success("Das Gerät ist gerade nicht reserviert.")
+
     if reservations:
         data = []
         for reservation in reservations:
