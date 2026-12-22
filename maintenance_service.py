@@ -18,6 +18,21 @@ class MaintenanceService:
         return plan
 
     @staticmethod
+    def change_next_maintenance(device_id, new_date):
+        plan = MaintenancePlan.find_by_attribute("id", device_id)
+        device = Device.find_by_attribute("id", device_id)
+        if plan is None or device is None:
+            raise ValueError("Kein Wartungsplan vorhanden.")
+        if not isinstance(new_date, date) or isinstance(new_date, datetime):
+            raise ValueError("Ungültiges Wartungsdatum.")
+        if new_date < date.today() or new_date >= device.end_of_life.date():
+            raise ValueError("Wartung muss zwischen heute und dem Lebensende liegen.")
+        # Der geänderte Termin ist der neue Bezugspunkt für das Intervall.
+        plan.first_maintenance = datetime.combine(new_date, datetime.min.time())
+        plan.store_data()
+        return plan
+
+    @staticmethod
     def next_maintenance(device_id, reference_date=None):
         plan = MaintenancePlan.find_by_attribute("id", device_id)
         device = Device.find_by_attribute("id", device_id)

@@ -44,6 +44,18 @@ def show_maintenance():
             except ValueError as error:
                 st.error(str(error))
 
+    # Den nächsten Wartungstermin bei Bedarf verschieben
+    next_date = MaintenanceService.next_maintenance(device.id)
+    if next_date is not None:
+        with st.form(f"next_maintenance_{device.id}"):
+            new_date = st.date_input("Nächsten Wartungstermin ändern", value=next_date)
+            if st.form_submit_button("Wartungstermin ändern"):
+                try:
+                    MaintenanceService.change_next_maintenance(device.id, new_date)
+                    st.rerun()
+                except ValueError as error:
+                    st.error(str(error))
+
     # Alle nächsten Wartungstermine anzeigen
     st.subheader("Nächste Wartungen")
     rows = []
