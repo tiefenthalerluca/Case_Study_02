@@ -1,22 +1,39 @@
+from tinydb import Query
+from database import DatabaseConnector
+from reservations import Reservation
+
+
 class ReservationQueue:
     def __init__(self, device_id):
-        # Jedes Gerät hat seine eigene Warteschlange.
+        # Wartende Bedarfe getrennt von bestätigten Reservierungen speichern.
         self.device_id = device_id
-        self._requests = []
+        self._table = DatabaseConnector().get_table("reservation_queue")
 
     def enqueue(self, reservation):
         # Nur Reservierungsbedarfe für dieses Gerät aufnehmen.
         if reservation.device_id != self.device_id:
             raise ValueError("Reservierung gehört zu einem anderen Gerät.")
 
-        self._requests.append(reservation)
+        self._table.insert({
+            "id": reservation.id,
+            "user_id": reservation.user_id,
+            "device_id": reservation.device_id,
+            "start_date": reservation.start_date.isoformat(),
+            "end_date": reservation.end_date.isoformat()
+        })
 
     def dequeue(self):
-        # Der zuerst eingetragene Bedarf wird zuerst entnommen.
-        if not self._requests:
+        requests = self._table.search(Query().device_id == self.device_id)
+        if not requests:
             return None
 
-        return self._requests.pop(0)
+        # Die kleinste Dokument-ID ist der älteste Eintrag.
+        first = min(requests, key=lambda request: request.doc_id)
+        reservation = Reservation.instantiate_from_dict(first)
+
+        # Nur den entnommenen Bedarf aus der Datenbank löschen.
+        self._table.remove(doc_ids=[first.doc_id])
+        return reservation
 
     def size(self):
-        return len(self._requests)
+        return self._table.count(Query().device_id == self.device_id)
