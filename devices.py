@@ -87,6 +87,21 @@ class Device(Serializable):
 
         table.upsert(data, device_query.id == self.id)
 
+    def delete(self):
+        reservations_table = DatabaseConnector().get_table("reservations")
+
+        # Gerät nicht löschen, wenn noch Reservierungen vorhanden sind.
+        if reservations_table.contains(Query().device_id == self.id):
+            raise ValueError("Gerät hat noch bestehende Reservierungen.")
+
+        maintenance_table = DatabaseConnector().get_table("maintenance")
+
+        # Auch ein vorhandener Wartungsplan muss zuerst gelöscht werden.
+        if maintenance_table.contains(Query().device_id == self.id):
+            raise ValueError("Gerät hat noch einen Wartungsplan.")
+
+        super().delete()
+
     def set_managed_by_user_id(self, managed_by_user_id: str):
         user = User.find_by_attribute(
             "id", managed_by_user_id
