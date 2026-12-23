@@ -100,6 +100,11 @@ class Device(Serializable):
         if maintenance_table.contains(Query().device_id == self.id):
             raise ValueError("Gerät hat noch einen Wartungsplan.")
 
+        # Wartende Bedarfe dürfen ihre Zuordnung nicht verlieren.
+        queue_table = DatabaseConnector().get_table("reservation_queue")
+        if queue_table.contains(Query().device_id == self.id):
+            raise ValueError("Gerät hat noch wartende Reservierungsbedarfe.")
+
         super().delete()
 
     def set_managed_by_user_id(self, managed_by_user_id: str):

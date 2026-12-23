@@ -1,57 +1,62 @@
-# Case Study 01 – Geräteverwaltung
+# Case Study II – Geräte- und Nutzerverwaltung
 
-Im Fach Algorithmen & Datenstrukturen am MCI Innsbruck entwickeln wir eine Geräteverwaltung mit Python. Für die Oberfläche ist Streamlit vorgesehen, für die Datenspeicherung TinyDB.
+MCI Innsbruck – Algorithmen & Datenstrukturen, 3. Semester.
 
-## Einrichtung auf dem Mac
+## Funktionen
 
-Öffne den Ordner `Case_Study_01` in VS Code und wähle **Terminal → Neues Terminal**. Führe diese drei Zeilen der Reihe nach aus. Dafür brauchst du Python 3, zum Beispiel Python 3.12.
+- Nutzer anlegen, suchen und löschen.
+- Geräte anlegen, bearbeiten und löschen.
+- Reservierungen anlegen, anzeigen und löschen; Überschneidungen werden geprüft.
+- Reservierungsbedarfe pro Gerät dauerhaft in einer FIFO-Warteschlange speichern und verarbeiten.
+- Wartungspläne mit Termin, Intervall und Kosten speichern, nächste Termine ändern und Quartalskosten anzeigen.
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-```
+## Installation und Start
 
-Die `.venv` bleibt auf deinem Rechner. Wenn du später ein neues Terminal öffnest, aktivierst du sie wieder mit `source .venv/bin/activate`.
-
-## Installation testen
-
-Mit `python hello_world.py` erscheint `Hello World` im Terminal. Mit dem folgenden Befehl öffnest du die Streamlit-Demo im Browser.
+Python 3 und Git werden benötigt. Das Repository klonen und im Terminal öffnen:
 
 ```bash
-python -m streamlit hello
-```
-
-Mit `Ctrl+C` im Terminal beendest du die Demo.
-
-## Einrichtung auf Windows
-
-Öffne den Ordner `Case_Study_01` in VS Code und wähle **Terminal → Neues Terminal**. Führe diese drei Zeilen der Reihe nach aus. Dafür brauchst du Python 3, zum Beispiel Python 3.12.
-
-```powershell
+git clone https://github.com/tiefenthalerluca/Case_Study_02.git
+cd Case_Study_02
 python -m venv .venv
+```
+
+Virtuelle Umgebung aktivieren (Windows PowerShell):
+
+```powershell
 .venv\Scripts\Activate.ps1
+```
+
+macOS/Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+Unter macOS gegebenenfalls python3 statt python verwenden.
+
+```bash
 python -m pip install -r requirements.txt
+python -m streamlit run app.py
 ```
 
-Die `.venv` bleibt auf deinem Rechner. Wenn du später ein neues Terminal öffnest, aktivierst du sie wieder mit:
+Die Anwendung öffnet sich im Browser. Zuerst einen Nutzer und anschließend ein Gerät mit einem zukünftigen Lebensende anlegen.
 
-```powershell
-.venv\Scripts\Activate.ps1
+## Aufbau
+
+- UI: app.py und ui_*.py (Streamlit, Navigation über session_state).
+- Business Logic: User, Device, Reservation und MaintenancePlan erben von Serializable. ReservationService und MaintenanceService enthalten die Fachlogik. ReservationQueue verwaltet die Reihenfolge der Bedarfe.
+- Datenhaltung: DatabaseConnector als Singleton mit TinyDB. Die Datei database.json wird lokal angelegt.
+
+Die Warteschlange verarbeitet den ältesten Bedarf zuerst. Bei einem Konflikt bleibt der Bedarf gespeichert. Ein geänderter Wartungstermin wird als neuer Bezugspunkt für das Wartungsintervall verwendet.
+
+## Tests
+
+```bash
+python -m unittest discover -v
 ```
 
-### Falls PowerShell die Aktivierung blockiert
+Vor der Abgabe zusätzlich im Browser prüfen: Nutzer und Gerät anlegen, überlappende Reservierung ablehnen, Bedarf einreihen und nach Freigabe verarbeiten, Anwendung neu starten und gespeicherte Daten prüfen, Wartungsplan anlegen und Quartalskosten kontrollieren.
 
-Falls Windows meldet, dass die Ausführung von Skripten deaktiviert ist, führe folgenden Befehl aus:
+## Abgabe
 
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-```
-
-Aktiviere anschließend die virtuelle Umgebung erneut:
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-Diese Einstellung gilt nur für das aktuelle PowerShell-Terminal.
+GitHub-Repository auf Sakai verlinken. Der main-Branch enthält die Implementierung der Case Study II.

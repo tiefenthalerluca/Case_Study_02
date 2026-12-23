@@ -67,7 +67,10 @@ class ReservationService:
     def add_request(id, user_id, device_id, start_date, end_date):
         # Ein Bedarf darf auch bei belegtem Gerät warten.
         request = ReservationService.validate_request(id, user_id, device_id, start_date, end_date)
-        ReservationQueue(device_id).enqueue(request)
+        queue = ReservationQueue(device_id)
+        if queue.contains_id(id):
+            raise ValueError("Reservierungsnummer ist bereits in der Warteschlange.")
+        queue.enqueue(request)
 
     @staticmethod
     def queue_size(device_id):
@@ -83,14 +86,16 @@ class ReservationService:
         # Erst speichern, dann den Bedarf entfernen.
         reservation = ReservationService.create_reservation(
             request.id, request.user_id, request.device_id,
-            request.start_date, request.end_date
+            request.start_date, request.end_date, from_queue=True
         )
         queue.dequeue()
         return reservation
 
     @staticmethod
-    def create_reservation(id, user_id, device_id, start_date, end_date):
+    def create_reservation(id, user_id, device_id, start_date, end_date, from_queue=False):
         reservation = ReservationService.validate_request(id, user_id, device_id, start_date, end_date)
+        if not from_queue and ReservationQueue(device_id).contains_id(id):
+            raise ValueError("Reservierungsnummer ist bereits in der Warteschlange.")
         if ReservationService.check_conflict(device_id, start_date, end_date):
             raise ValueError("Das Gerät ist in diesem Zeitraum bereits reserviert.")
 

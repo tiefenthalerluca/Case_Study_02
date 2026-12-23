@@ -50,6 +50,11 @@ class User(Serializable):
                 "Nutzer hat noch bestehende Reservierungen."
             )
 
+        # Wartende Bedarfe dürfen ihre Zuordnung nicht verlieren.
+        queue_table = DatabaseConnector().get_table("reservation_queue")
+        if queue_table.contains(Query().user_id == self.id):
+            raise ValueError("Nutzer hat noch wartende Reservierungsbedarfe.")
+
         super().delete()
 
     @classmethod

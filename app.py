@@ -7,10 +7,12 @@ from ui_maintenance import show_maintenance
 st.title("Geräteverwaltung")
 
 # Navigation zwischen den Verwaltungsbereichen
-page = st.sidebar.radio(
+st.sidebar.radio(
     "Navigation",
-    ["Geräteverwaltung", "Nutzerverwaltung", "Reservierungsverwaltung", "Wartungsverwaltung"]
+    ["Geräteverwaltung", "Nutzerverwaltung", "Reservierungsverwaltung", "Wartungsverwaltung"],
+    key="view"
 )
+page = st.session_state["view"]
 
 if page == "Nutzerverwaltung":
     show_users()

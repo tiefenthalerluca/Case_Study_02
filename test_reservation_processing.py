@@ -13,7 +13,7 @@ class TestReservationProcessing(unittest.TestCase):
         queue.peek.return_value = Mock(id=1, user_id="test@mci.edu", device_id=1,
                                        start_date=datetime(2027, 1, 1),
                                        end_date=datetime(2027, 1, 2))
-        def save(*args):
+        def save(*args, **kwargs):
             queue.dequeue.assert_not_called()
             return queue.peek.return_value
         create.side_effect = save

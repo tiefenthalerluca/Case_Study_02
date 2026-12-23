@@ -19,7 +19,7 @@ def show_maintenance():
     device = st.selectbox("Gerät auswählen", options=devices)
     plan = MaintenancePlan.find_by_attribute("id", device.id)
 
-    with st.form("maintenance_form"):
+    with st.form(f"maintenance_form_{device.id}"):
         first_date = st.date_input(
             "Erster Wartungstermin",
             value=plan.first_maintenance.date() if plan else datetime.now().date()

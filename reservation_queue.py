@@ -9,6 +9,10 @@ class ReservationQueue:
         self.device_id = device_id
         self._table = DatabaseConnector().get_table("reservation_queue")
 
+    def contains_id(self, reservation_id):
+        # Reservierungsnummern müssen auch geräteübergreifend eindeutig sein.
+        return self._table.contains(Query().id == reservation_id)
+
     def enqueue(self, reservation):
         # Nur Reservierungsbedarfe für dieses Gerät aufnehmen.
         if reservation.device_id != self.device_id:
