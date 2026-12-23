@@ -22,6 +22,14 @@ class ReservationQueue:
             "end_date": reservation.end_date.isoformat()
         })
 
+    def peek(self):
+        # Ältesten Bedarf lesen, ohne ihn zu löschen.
+        requests = self._table.search(Query().device_id == self.device_id)
+        if not requests:
+            return None
+        first = min(requests, key=lambda request: request.doc_id)
+        return Reservation.instantiate_from_dict(first)
+
     def dequeue(self):
         requests = self._table.search(Query().device_id == self.device_id)
         if not requests:

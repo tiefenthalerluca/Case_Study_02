@@ -2,6 +2,7 @@ from datetime import datetime
 
 from devices import Device
 from reservations import Reservation
+from reservation_queue import ReservationQueue
 from users import User
 
 
@@ -39,7 +40,7 @@ class ReservationService:
         return False
 
     @staticmethod
-    def create_reservation(id, user_id, device_id, start_date, end_date):
+    def validate_request(id, user_id, device_id, start_date, end_date):
         # Eingaben und Zeitraum prüfen
         if not isinstance(id, int) or id <= 0:
             raise ValueError("Ungültige Reservierungsnummer.")
@@ -60,10 +61,39 @@ class ReservationService:
         if Reservation.find_by_attribute("id", id) is not None:
             raise ValueError("Reservierungsnummer existiert bereits.")
 
+        return Reservation(id, user_id, device_id, start_date, end_date)
+
+    @staticmethod
+    def add_request(id, user_id, device_id, start_date, end_date):
+        # Ein Bedarf darf auch bei belegtem Gerät warten.
+        request = ReservationService.validate_request(id, user_id, device_id, start_date, end_date)
+        ReservationQueue(device_id).enqueue(request)
+
+    @staticmethod
+    def queue_size(device_id):
+        return ReservationQueue(device_id).size()
+
+    @staticmethod
+    def process_next_request(device_id):
+        queue = ReservationQueue(device_id)
+        request = queue.peek()
+        if request is None:
+            raise ValueError("Die Warteschlange ist leer.")
+
+        # Erst speichern, dann den Bedarf entfernen.
+        reservation = ReservationService.create_reservation(
+            request.id, request.user_id, request.device_id,
+            request.start_date, request.end_date
+        )
+        queue.dequeue()
+        return reservation
+
+    @staticmethod
+    def create_reservation(id, user_id, device_id, start_date, end_date):
+        reservation = ReservationService.validate_request(id, user_id, device_id, start_date, end_date)
         if ReservationService.check_conflict(device_id, start_date, end_date):
             raise ValueError("Das Gerät ist in diesem Zeitraum bereits reserviert.")
 
-        reservation = Reservation(id, user_id, device_id, start_date, end_date)
         reservation.store_data()
         return reservation
 

@@ -30,22 +30,36 @@ def show_reservations():
 
         submitted = st.form_submit_button("Reservierung speichern")
 
-        if submitted:
+        queued = st.form_submit_button("Zur Warteschlange hinzufügen")
+
+        if submitted or queued:
             try:
-                ReservationService.create_reservation(
+                # Direkte Reservierung oder Bedarf für später speichern.
+                action = ReservationService.add_request if queued else ReservationService.create_reservation
+                action(
                     id=int(reservation_id),
                     user_id=user.id,
                     device_id=device.id,
                     start_date=datetime.combine(start_date, start_time),
                     end_date=datetime.combine(end_date, end_time)
                 )
-                st.success("Reservierung gespeichert.")
+                st.success("Bedarf hinzugefügt." if queued else "Reservierung gespeichert.")
             except ValueError as error:
                 st.error(str(error))
 
     # Reservierungen des gewählten Geräts anzeigen
     st.subheader("Reservierungen anzeigen")
     selected_device = st.selectbox("Gerät auswählen", options=devices)
+    # Warteschlange des gewählten Geräts bedienen.
+    count = ReservationService.queue_size(selected_device.id)
+    st.write(f"Wartende Reservierungsbedarfe: {count}")
+    if st.button("Ältesten Bedarf verarbeiten", disabled=count == 0):
+        try:
+            ReservationService.process_next_request(selected_device.id)
+            st.rerun()
+        except ValueError as error:
+            st.error(str(error))
+
     reservations = ReservationService.get_reservations(selected_device.id)
 
     # Den aktuellen Status aus den Reservierungen berechnen
