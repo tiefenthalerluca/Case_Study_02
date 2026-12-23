@@ -48,15 +48,3 @@ Die Anwendung öffnet sich im Browser. Zuerst einen Nutzer und anschließend ein
 - Datenhaltung: DatabaseConnector als Singleton mit TinyDB. Die Datei database.json wird lokal angelegt.
 
 Die Warteschlange verarbeitet den ältesten Bedarf zuerst. Bei einem Konflikt bleibt der Bedarf gespeichert. Ein geänderter Wartungstermin wird als neuer Bezugspunkt für das Wartungsintervall verwendet.
-
-## Tests
-
-```bash
-python -m unittest discover -v
-```
-
-Vor der Abgabe zusätzlich im Browser prüfen: Nutzer und Gerät anlegen, überlappende Reservierung ablehnen, Bedarf einreihen und nach Freigabe verarbeiten, Anwendung neu starten und gespeicherte Daten prüfen, Wartungsplan anlegen und Quartalskosten kontrollieren.
-
-## Abgabe
-
-GitHub-Repository auf Sakai verlinken. Der main-Branch enthält die Implementierung der Case Study II.
