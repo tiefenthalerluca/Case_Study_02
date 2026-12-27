@@ -1,0 +1,21 @@
+- Unnötige Datein löschen! (`hello_world.py` und `mockup_ui.py`)
+- Aufbau in README.md zeigt das 3-Schichten Modell, das ist gut. Nennen sie hier auch die Datein der einzelnen Schichten. Nutzen sie hierfür auch `class_name` Konvention mit dem ` um Text als Code zu Highlighten.
+- Nutzen sie eine Struktur der Ordner:
+  - tests
+    - test_reservation_queue.py
+    - ...
+  - src
+    - ui
+      - ui_device.py
+      - ui_maintenance.py
+    - logic
+      - maintenance.py
+      - maintenance_service.py
+      - ...
+    - database
+      - database.py
+  - data
+    - database.json
+- Prüfung der E-Mail Adresse ist nicht korrekt. Hier wäre auch "@" eine gültige E-Mail-Adresse. Nutzen sie RegEx für die korrekte Prüfung.
+- Vererbung, Singleton, 3-Schichten Modell korrekt implementiert. 
+- Die Tests sind gut.
